@@ -185,6 +185,25 @@ sitemap: false
     .tally-wrap iframe { display: block; width: 100%; border: 0; }
     noscript a { color: var(--gold-3); }
 
+    .thanks { padding: 1.5rem 0 1.25rem; text-align: center; }
+    .thanks[hidden] { display: none; }
+    .thanks .check {
+      display: grid; place-items: center;
+      width: 3.5rem; height: 3.5rem; margin: 0 auto 1.1rem;
+      border-radius: 50%; border: 1px solid var(--gold-1); color: var(--gold-3);
+    }
+    .thanks-title {
+      margin: 0;
+      font-family: "Ms Madi", "Snell Roundhand", cursive;
+      font-size: 2.6rem; line-height: 1.1;
+      outline: none;
+    }
+    .thanks-body { margin: .6rem auto 0; max-width: 22rem; font-size: 1.1rem; color: var(--ink-soft); }
+    .card.done .tally-wrap { min-height: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .thanks:not([hidden]) { animation: rise .7s cubic-bezier(.2,.7,.2,1); }
+    }
+
     /* ---------- How it works ---------- */
     .how {
       margin: 2.75rem 0 0;
@@ -279,11 +298,10 @@ sitemap: false
       /* keep the photo tall enough to lead, short enough to fit the screen */
       .arch { width: min(21rem, 40vh); }
       .eyebrow { margin-top: 1.75rem; }
-      .rule { margin: 1.75rem auto 0; }
+      .rule { margin: 1.5rem auto; }
 
-      .lede { margin: 0; max-width: none; text-align: left; }
       .lede { font-size: 1.12rem; }
-      .card { margin-top: 1.25rem; }
+      .card { margin-top: 0; }
       .card-inner { padding: 1.5rem 2rem .5rem; }
       .card h2 { margin-bottom: 0; }
       .how { margin-top: 1.5rem; gap: .8rem; }
@@ -314,7 +332,7 @@ sitemap: false
       <hr class="rule rise d4">
       
       <p class="lede rise d4">
-        Every Monday on her P-day, Mary Jane writes about her mission. Add your email 
+        Every Monday on her P-day, Sister Norris writes about her mission. Add your email 
         and her letters will come to you.
       </p>
     </header>
@@ -327,7 +345,14 @@ sitemap: false
           <iframe
             data-tally-src="https://tally.so/embed/1WrDpO?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1"
             loading="lazy" width="100%" height="319" frameborder="0" marginheight="0" marginwidth="0"
-            title="Mary Jane’s Mission Email List"></iframe>
+            title="Sister Norris’s Mission Emails"></iframe>
+          <div class="thanks" hidden>
+            <div class="check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </div>
+            <p class="thanks-title" tabindex="-1">Thank you<span class="thanks-name"></span>!</p>
+            <p class="thanks-body">Sister Norris’s missionletters will start arriving on her next P-day.</p>
+          </div>
           <noscript>
             <p>The sign-up form needs JavaScript. You can also
               <a href="https://tally.so/r/1WrDpO">sign up here</a>.</p>
@@ -369,6 +394,36 @@ sitemap: false
   </main>
 
   <script>
+    // Tally's free plan can't change its own thank-you screen, but the embed posts
+    // a Tally.FormSubmitted message to this page. Swap in our own thank-you instead.
+    window.addEventListener('message', function (e) {
+      if (typeof e.data !== 'string' || e.data.indexOf('Tally.FormSubmitted') === -1) return;
+      var msg; try { msg = JSON.parse(e.data); } catch (err) { return; }
+      if (!msg || msg.event !== 'Tally.FormSubmitted') return;
+
+      var first = '';
+      var fields = (msg.payload && msg.payload.fields) || [];
+      for (var i = 0; i < fields.length; i++) {
+        var f = fields[i], title = (f.title || f.label || '').toLowerCase();
+        // answer may be a string or { value, raw } depending on Tally's version
+        var ans = f.answer && typeof f.answer === 'object' ? (f.answer.value != null ? f.answer.value : f.answer.raw) : f.answer;
+        if (title.indexOf('name') !== -1 && title.indexOf('email') === -1 && typeof ans === 'string' && ans.trim()) {
+          first = ans.trim().split(/\s+/)[0];
+          break;
+        }
+      }
+
+      var card = document.querySelector('.card');
+      var thanks = card.querySelector('.thanks');
+      var iframe = card.querySelector('iframe');
+      if (first) thanks.querySelector('.thanks-name').textContent = ', ' + first;
+      if (iframe) iframe.style.display = 'none';
+      card.querySelector('h2').textContent = "You're on her list";
+      card.classList.add('done');
+      thanks.hidden = false;
+      thanks.querySelector('.thanks-title').focus({ preventScroll: true });
+    });
+
     // Fallback if the async Tally script fails to load: point the iframe at its source directly.
     window.addEventListener('load', function () {
       if (typeof Tally !== 'undefined') { Tally.loadEmbeds(); return; }
