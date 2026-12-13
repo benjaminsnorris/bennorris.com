@@ -8,8 +8,9 @@ sitemap: false
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#ece8dd">
-  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#ece8dd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2b271e" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <meta name="darkreader-lock">
   <title>Sister Norris’s Mission Emails</title>
   <meta name="description" content="Mary Jane is serving in the Tennessee Knoxville Mission. Add your email to get her weekly letters home.">
@@ -36,18 +37,45 @@ sitemap: false
       --gold-1: #b8913f;
       --gold-2: #e3c77d;
       --gold-3: #a47d2f;
+      --glow-1: #f4f1e9;
+      --glow-2: #dfe2d2;
+      --shadow: rgba(60, 55, 35, .45);
       --gold: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 45%, var(--gold-3) 100%);
     }
 
+    /* ---------- Dark mode (follows the device setting) ----------
+       Warm candlelit browns with the same gold, modelled on how Noir rendered the page. */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #2b271e;
+        --paper-deep: #231f18;
+        --card: #221f18;
+        --ink: #ece6d6;
+        --ink-soft: #b5ad99;
+        --sage: #8e9a75;
+        --gold-1: #9c7a35;
+        --gold-2: #d4b56a;
+        --gold-3: #c9a24f;
+        --glow-1: #353024;
+        --glow-2: #2a2c22;
+        --shadow: rgba(0, 0, 0, .6);
+      }
+      .arch img { filter: brightness(.94); }
+      /* The Tally form is another site's page in an iframe, so its own colours can't be
+         restyled from here. Invert it and rotate the hue back: dark text turns light,
+         white fields turn dark, and the sage and gold stay close to their hues. */
+      .tally-wrap iframe { filter: invert(.9) hue-rotate(180deg); }
+    }
+
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; color-scheme: only light; overflow-x: clip; }
+    html { -webkit-text-size-adjust: 100%; color-scheme: light dark; overflow-x: clip; }
     body {
       margin: 0;
       min-height: 100vh;
       color: var(--ink);
       background:
-        radial-gradient(1200px 700px at 50% -10%, #f4f1e9 0%, transparent 60%),
-        radial-gradient(900px 600px at 100% 100%, #dfe2d2 0%, transparent 55%),
+        radial-gradient(1200px 700px at 50% -10%, var(--glow-1) 0%, transparent 60%),
+        radial-gradient(900px 600px at 100% 100%, var(--glow-2) 0%, transparent 55%),
         var(--paper);
       font-family: "Cormorant Garamond", Georgia, serif;
       font-size: 20px;
@@ -72,7 +100,7 @@ sitemap: false
       padding: 2px;
       border-radius: 999px 999px 6px 6px;
       background: var(--gold);
-      box-shadow: 0 24px 50px -28px rgba(60, 55, 35, .45);
+      box-shadow: 0 24px 50px -28px var(--shadow);
     }
     .arch-inner {
       padding: 9px;
@@ -204,44 +232,36 @@ sitemap: false
       .thanks:not([hidden]) { animation: rise .7s cubic-bezier(.2,.7,.2,1); }
     }
 
-    /* ---------- How it works ---------- */
-    .how {
-      margin: 2.75rem 0 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 1.4rem;
+    /* ---------- Day counter ---------- */
+    .counter {
+      margin: 2.5rem 0 0;
+      text-align: center;
     }
-    .how li {
-      display: grid;
-      grid-template-columns: 2.25rem 1fr;
-      gap: .9rem;
-      align-items: start;
+    .counter[hidden] { display: none; }
+    .counter .count {
+      display: block;
+      font-weight: 300;
+      font-size: clamp(3.6rem, 16vw, 5rem);
+      line-height: 1;
+      letter-spacing: .02em;
+      font-variant-numeric: lining-nums;
     }
-    .how .num {
-      display: grid;
-      place-items: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      border-radius: 50%;
-      border: 1px solid var(--gold-1);
+    .counter .count-label {
+      display: block;
+      margin-top: .6rem;
       font-family: "Josefin Sans", system-ui, sans-serif;
       font-weight: 300;
-      font-size: .8rem;
-      letter-spacing: .05em;
-      color: var(--gold-3);
-      padding-top: .12rem;
-    }
-    .how h3 {
-      margin: .1rem 0 .1rem;
-      font-weight: 500;
-      font-size: 1.15rem;
-      line-height: 1.3;
-    }
-    .how p {
-      margin: 0;
-      font-size: 1.05rem;
+      font-size: .75rem;
+      letter-spacing: .36em;
+      text-transform: uppercase;
       color: var(--ink-soft);
+    }
+    .counter .count-rule {
+      display: block;
+      width: 2.5rem;
+      height: 1px;
+      margin: 0 auto 1.1rem;
+      background: var(--gold);
     }
 
     /* ---------- Footer ---------- */
@@ -304,11 +324,7 @@ sitemap: false
       .card { margin-top: 0; }
       .card-inner { padding: 1.5rem 2rem .5rem; }
       .card h2 { margin-bottom: 0; }
-      .how { margin-top: 1.5rem; gap: .8rem; }
-      .how li { grid-template-columns: 2rem 1fr; }
-      .how .num { width: 2rem; height: 2rem; font-size: .75rem; }
-      .how h3 { font-size: 1.05rem; }
-      .how p { font-size: .98rem; line-height: 1.45; }
+      .counter { margin-top: 2rem; }
     }
   </style>
 </head>
@@ -332,7 +348,7 @@ sitemap: false
       <hr class="rule rise d4">
       
       <p class="lede rise d4">
-        Every Monday on her P-day, Sister Norris writes about her mission. Add your email 
+        Every P-day (usually Mondays), Sister Norris writes about her mission. Add your email 
         and her letters will come to you.
       </p>
     </header>
@@ -351,7 +367,7 @@ sitemap: false
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
             </div>
             <p class="thanks-title" tabindex="-1">Thank you<span class="thanks-name"></span>!</p>
-            <p class="thanks-body">Sister Norris’s missionletters will start arriving on her next P-day.</p>
+            <p class="thanks-body">Sister Norris’s mission letters will start arriving on her next P-day.</p>
           </div>
           <noscript>
             <p>The sign-up form needs JavaScript. You can also
@@ -361,33 +377,15 @@ sitemap: false
       </div>
     </section>
 
-    <ol class="how">
-      <li>
-        <span class="num">1</span>
-        <div>
-          <h3>Sign up above</h3>
-          <p>We’ll add your address to her list, and her letters start coming on the next P-day.</p>
-        </div>
-      </li>
-      <li>
-        <span class="num">2</span>
-        <div>
-          <h3>Letters come from her</h3>
-          <p>You’ll see her name and her missionary address. Nobody else on the list sees your email.</p>
-        </div>
-      </li>
-      <li>
-        <span class="num">3</span>
-        <div>
-          <h3>Write back</h3>
-          <p>Hit reply and your note goes straight to Mary Jane. She’d love to hear from you.</p>
-        </div>
-      </li>
-    </ol>
+    <p class="counter" hidden aria-live="polite">
+      <span class="count-rule" aria-hidden="true"></span>
+      <span class="count"></span>
+      <span class="count-label"></span>
+    </p>
     </div>
 
     <footer>
-      <span class="dates">Entered the MTC · December 16, 2026</span>
+      <span class="dates" id="leave-date">Leaving December 16, 2026</span>
       To stop getting her emails, or if they aren’t arriving,
       <a href="mailto:info@bennorris.com?subject=Mary%20Jane%27s%20mission%20emails">email Ben</a>.
     </footer>
@@ -423,6 +421,33 @@ sitemap: false
       thanks.hidden = false;
       thanks.querySelector('.thanks-title').focus({ preventScroll: true });
     });
+
+    // Day counter: days until she leaves for the MTC, then days since she left.
+    // Counted in whole calendar days in the reader's own time zone.
+    (function () {
+      var LEAVE = new Date(2026, 11, 16); // 2026-12-16, local midnight (month is 0-based)
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var days = Math.round((today - LEAVE) / 86400000); // negative before, 0 on the day
+
+      var counter = document.querySelector('.counter');
+      var count = counter.querySelector('.count');
+      var label = counter.querySelector('.count-label');
+      if (days < 0) {
+        count.textContent = -days;
+        label.textContent = (-days === 1 ? 'Day' : 'Days') + ' until she leaves';
+      } else if (days === 0) {
+        count.textContent = 'Today';
+        label.textContent = 'She leaves for the MTC';
+      } else {
+        count.textContent = days.toLocaleString();
+        label.textContent = (days === 1 ? 'Day' : 'Days') + ' she’s been serving';
+      }
+      counter.hidden = false;
+
+      document.getElementById('leave-date').textContent =
+        (days > 0 ? 'Left' : 'Leaving') + ' December 16, 2026';
+    })();
 
     // Fallback if the async Tally script fails to load: point the iframe at its source directly.
     window.addEventListener('load', function () {
