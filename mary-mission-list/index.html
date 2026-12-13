@@ -40,7 +40,7 @@ sitemap: false
     }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; color-scheme: only light; }
+    html { -webkit-text-size-adjust: 100%; color-scheme: only light; overflow-x: clip; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -103,11 +103,15 @@ sitemap: false
     h1 {
       margin: 0;
       font-weight: 300;
-      font-size: clamp(2.1rem, 9.5vw, 3.6rem);
+      /* sized so "SISTER NORRIS" fits one line inside main at every width */
+      font-size: clamp(1.6rem, 7.8vw, 3.2rem);
       line-height: 1.05;
-      letter-spacing: .26em;
-      text-indent: .26em; /* balance the trailing tracking */
+      letter-spacing: .18em;
+      padding-left: .18em; /* balance the trailing tracking */
       white-space: nowrap;
+      /* if it ever overflows, spill evenly on both sides instead of to the right */
+      display: flex;
+      justify-content: center;
       text-transform: uppercase;
     }
 
@@ -124,7 +128,7 @@ sitemap: false
       margin: .1rem 0 0;
       font-family: "Ms Madi", "Snell Roundhand", cursive;
       font-weight: 400;
-      font-size: clamp(2.3rem, 10vw, 3.4rem);
+      font-size: clamp(2rem, 8.4vw, 2.9rem);
       line-height: 1.1;
       text-wrap: balance;
       color: var(--ink);
@@ -255,6 +259,39 @@ sitemap: false
       main { padding-top: 4rem; }
       .card-inner { padding: 2.25rem 2.25rem 1.5rem; }
     }
+
+    /* ---------- Desktop: two columns, everything on one screen ---------- */
+    @media (min-width: 960px) {
+      main {
+        max-width: 72rem;
+        min-height: 100vh;
+        padding: 2rem 3rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+        column-gap: 5rem;
+        align-content: center;
+        align-items: center;
+      }
+      .hero { grid-column: 1; }
+      .side { grid-column: 2; }
+      footer { grid-column: 1 / -1; margin-top: 2rem; }
+
+      /* keep the photo tall enough to lead, short enough to fit the screen */
+      .arch { width: min(21rem, 40vh); }
+      .eyebrow { margin-top: 1.75rem; }
+      .rule { margin: 1.75rem auto 0; }
+
+      .lede { margin: 0; max-width: none; text-align: left; }
+      .lede { font-size: 1.12rem; }
+      .card { margin-top: 1.25rem; }
+      .card-inner { padding: 1.5rem 2rem .5rem; }
+      .card h2 { margin-bottom: 0; }
+      .how { margin-top: 1.5rem; gap: .8rem; }
+      .how li { grid-template-columns: 2rem 1fr; }
+      .how .num { width: 2rem; height: 2rem; font-size: .75rem; }
+      .how h3 { font-size: 1.05rem; }
+      .how p { font-size: .98rem; line-height: 1.45; }
+    }
   </style>
 </head>
 <body>
@@ -273,15 +310,16 @@ sitemap: false
       <h1 class="rise d2">Sister Norris</h1>
       <p class="called rise d3">is serving in the</p>
       <p class="mission rise d3">Tennessee Knoxville Mission</p>
+
+      <hr class="rule rise d4">
+      
+      <p class="lede rise d4">
+        Every Monday on her P-day, Mary Jane writes about her mission. Add your email 
+        and her letters will come to you.
+      </p>
     </header>
-
-    <hr class="rule rise d4">
-
-    <p class="lede rise d4">
-      Every Monday on her P-day, Mary Jane writes about her mission. Add your email 
-      and her letters will come to you.
-    </p>
-
+    
+    <div class="side">
     <section class="card rise d5" aria-labelledby="join">
       <div class="card-inner">
         <h2 id="join">Join her email list</h2>
@@ -309,7 +347,7 @@ sitemap: false
       <li>
         <span class="num">2</span>
         <div>
-          <h3>Her letters come from her</h3>
+          <h3>Letters come from her</h3>
           <p>You’ll see her name and her missionary address. Nobody else on the list sees your email.</p>
         </div>
       </li>
@@ -321,6 +359,7 @@ sitemap: false
         </div>
       </li>
     </ol>
+    </div>
 
     <footer>
       <span class="dates">Entered the MTC · December 16, 2026</span>
